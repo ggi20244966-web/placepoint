@@ -1,0 +1,122 @@
+// PlacePoint database schema (PostgreSQL).
+// Four core tables: User, StudentProfile, Drive, Application.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TPO
+}
+
+enum DriveType {
+  FULL_TIME
+  INTERNSHIP
+}
+
+enum Branch {
+  CSE
+  IT
+  ECE
+  EE
+  ME
+  CE
+}
+
+enum ApplicationStatus {
+  APPLIED
+  ONLINE_ASSESSMENT
+  TECHNICAL_INTERVIEW
+  OFFER_EXTENDED
+  REJECTED
+}
+
+/// A login. Students and TPO admins share this table, and `role` decides what they can do.
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  /// bcrypt hash. The plain password is never stored.
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  profile      StudentProfile?
+  drivesPosted Drive[]
+}
+
+/// Academic details for a student. One per student user.
+model StudentProfile {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  rollNo           String    @unique
+  branch           Branch
+  semester         Int       @default(7)
+  batch            String
+  cgpa             Float
+  backlogs         Int       @default(0)
+  phone            String    @default("")
+  about            String    @default("")
+  skills           String[]
+  github           String    @default("")
+  linkedin         String    @default("")
+  resumeFileName   String?
+  resumeSizeKb     Int?
+  resumeUploadedAt DateTime?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@index([branch])
+}
+
+/// A company drive or internship posted by the placement cell.
+model Drive {
+  id               String    @id @default(cuid())
+  company          String
+  title            String
+  type             DriveType
+  location         String
+  description      String
+  /// CTC in lakhs per annum, for full-time drives.
+  packageLpa       Float?
+  /// Monthly stipend in rupees, for internships.
+  stipendPerMonth  Int?
+  minCgpa          Float
+  maxBacklogs      Int       @default(0)
+  eligibleBranches Branch[]
+  techStack        String[]
+  deadline         DateTime
+  postedAt         DateTime  @default(now())
+  postedById       String?
+
+  postedBy     User?         @relation(fields: [postedById], references: [id], onDelete: SetNull)
+  applications Application[]
+
+  @@index([deadline])
+  @@index([type])
+}
+
+/// One student applying to one drive. A student can apply to a drive only once.
+model Application {
+  id           String            @id @default(cuid())
+  studentId    String
+  driveId      String
+  status       ApplicationStatus @default(APPLIED)
+  /// Furthest pipeline stage reached. It is kept when a candidate is rejected, so the funnel stays accurate.
+  stageReached ApplicationStatus @default(APPLIED)
+  appliedAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  drive   Drive          @relation(fields: [driveId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, driveId])
+  @@index([driveId, status])
+}

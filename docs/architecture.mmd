@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph Browser["Browser: React 18, TypeScript, Tailwind CSS, Recharts"]
+    direction LR
+    UI["Screens<br/>Landing, Student portal,<br/>TPO command center"] --> API["api/index.ts<br/>one API object"]
+    API -->|"server not set or offline"| MOCK["Mock API<br/>localStorage database"]
+    API -->|"VITE_API_URL answers /api/health"| HTTP["HTTP client<br/>JWT in Authorization header"]
+  end
+
+  subgraph Server["Node.js + Express REST API"]
+    direction LR
+    SEC["helmet, CORS,<br/>rate limit, zod"] --> AUTH["requireAuth: verify JWT<br/>requireRole: RBAC"] --> ROUTES["Routes: auth, drives, profile,<br/>applications, stats, analytics"]
+  end
+
+  subgraph Data["Data and shared logic"]
+    direction LR
+    DB[("PostgreSQL<br/>via Prisma ORM")]
+    SH["Shared TypeScript<br/>checkEligibility, computeStats, computeAnalytics"]
+  end
+
+  Browser -->|"HTTPS + JSON"| Server
+  Server --> Data

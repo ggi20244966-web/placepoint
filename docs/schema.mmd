@@ -1,0 +1,51 @@
+erDiagram
+  direction LR
+  USER ||--o| STUDENT_PROFILE : "has one (students)"
+  USER ||--o{ DRIVE : "posts (TPO)"
+  STUDENT_PROFILE ||--o{ APPLICATION : "submits"
+  DRIVE ||--o{ APPLICATION : "receives"
+
+  USER {
+    string id PK
+    string name
+    string email UK
+    string passwordHash "bcrypt"
+    enum role "STUDENT or TPO"
+    datetime createdAt
+  }
+  STUDENT_PROFILE {
+    string id PK
+    string userId FK, UK
+    string rollNo UK
+    enum branch "CSE, IT, ECE, EE, ME, CE"
+    int semester
+    float cgpa
+    int backlogs
+    string[] skills
+    string github
+    string linkedin
+    string resumeFileName
+  }
+  DRIVE {
+    string id PK
+    string company
+    string title
+    enum type "FULL_TIME or INTERNSHIP"
+    float packageLpa
+    int stipendPerMonth
+    float minCgpa
+    int maxBacklogs
+    enum[] eligibleBranches
+    string[] techStack
+    datetime deadline
+    string postedById FK
+  }
+  APPLICATION {
+    string id PK
+    string studentId FK
+    string driveId FK
+    enum status "APPLIED to OFFER_EXTENDED or REJECTED"
+    enum stageReached
+    datetime appliedAt
+    datetime updatedAt
+  }

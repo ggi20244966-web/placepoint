@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Design tokens. Navy, indigo and emerald come from the brief; the neutrals lean slightly blue to sit with them. */
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-navy: #0f172a;
+  --color-navy-soft: #1b2540;
+  --color-brand: #4f46e5;
+  --color-brand-700: #3730a3;
+  --color-brand-100: #e0e4ff;
+  --color-brand-50: #eef0ff;
+  --color-ok: #10b981;
+  --color-ok-700: #047857;
+  --color-ok-50: #e6f8f0;
+  --color-warn: #f59e0b;
+  --color-warn-700: #b45309;
+  --color-warn-50: #fef3e0;
+  --color-danger: #e11d48;
+  --color-danger-700: #be123c;
+  --color-danger-50: #ffe8ed;
+
+  --color-surface: #f4f6fa;
+  --color-card: #ffffff;
+  --color-line: #e2e6ee;
+  --color-line-strong: #cdd3df;
+  --color-ink: #0f172a;
+  --color-muted: #556075;
+  --color-faint: #8691a5;
+  --color-chip: #eef1f6;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 12px 32px -8px rgb(15 23 42 / 0.22), 0 2px 6px rgb(15 23 42 / 0.08);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  select,
+  input[type="checkbox"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input[type="range"] {
+    accent-color: var(--color-brand);
+  }
+  input[type="checkbox"] {
+    accent-color: var(--color-brand);
+  }
+}
+
+@layer components {
+  /* Side gutter that also clears a system bar at the edge of a phone. */
+  .gutter {
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 768px) {
+    .gutter {
+      padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+    }
+  }
+  .topbar-sticky {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+  }
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+/* Paints the strip above a sticky header on phones with a notch. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 60;
+  background: var(--color-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
